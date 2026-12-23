@@ -81,6 +81,20 @@ Use the same subscription, tenant, resource label, client ID, and deployment nam
 
 For a new short-lived test deployment only, `-NodeCount 1 -NodeVmSize Standard_D4as_v5 -AcrSku Basic -CosmosServerless` reduces the default footprint, subject to current regional capacity and AKS requirements. Application Gateway still has a base charge. See [end-to-end testing](../e2e/README.md) for validation commands.
 
+#### Image Tags and Rollback
+
+Each push to `main` publishes `ghcr.io/microsoft/mcp-gateway` and `ghcr.io/microsoft/tool-gateway` with a fixed `sha-<first 12 characters of the commit>` tag and moves `latest`. Running the image workflow on another branch publishes only the `sha-` tag, so a branch can be tested in a cluster before it is merged.
+
+Deploy a `sha-` tag or a digest rather than `latest`. To roll back, rerun the Kubernetes stage with the previous references. The last images built on .NET 8 are:
+
+```powershell
+.\deployment\Deploy-McpGateway.ps1 -ResourceGroupName "<resource-group>" -ClientId "<your-entra-client-id>" -ResourceLabel "<label>" -Stage Kubernetes `
+    -GatewayImage "ghcr.io/microsoft/mcp-gateway@sha256:23abb0c7bfd9aaa93584fad09f4a253397777d00281ced41b8a604f1f3e3941b" `
+    -ToolGatewayImage "ghcr.io/microsoft/tool-gateway@sha256:a126cb5bcf40d69e20680c39e8d5274219e0fe0b24c89332d13c004d71c2e71b"
+```
+
+The gateway keeps its old pod until the new one is ready. The Tools StatefulSet replaces its single pod in place, so expect a short interruption. If a Tools pod never becomes ready, Kubernetes may keep it even after you roll back; delete it with `kubectl delete pod toolgateway-0 -n adapter` so that it restarts on the restored image.
+
 ### Option 2: Direct Bicep Deployment
 
 Deploy infrastructure directly using Bicep, then use the PowerShell Kubernetes

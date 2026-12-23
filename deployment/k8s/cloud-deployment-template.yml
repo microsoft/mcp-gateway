@@ -34,6 +34,26 @@ spec:
           image: ${GATEWAY_IMAGE}
           ports:
             - containerPort: 8000
+          startupProbe:
+            httpGet:
+              path: /ping
+              port: 8000
+            periodSeconds: 2
+            timeoutSeconds: 3
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: 8000
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: 8000
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
           env:
             - name: ASPNETCORE_ENVIRONMENT
               value: "Production"
@@ -161,6 +181,24 @@ spec:
           image: ${TOOL_GATEWAY_IMAGE}
           ports:
             - containerPort: 8000
+          # Every HTTP request needs the gateway secret, so probe the port instead.
+          startupProbe:
+            tcpSocket:
+              port: 8000
+            periodSeconds: 2
+            timeoutSeconds: 3
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket:
+              port: 8000
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            tcpSocket:
+              port: 8000
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
           env:
             - name: ASPNETCORE_ENVIRONMENT
               value: "Production"

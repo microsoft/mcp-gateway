@@ -121,6 +121,9 @@ foreach ($case in $cases) {
 }
 
 $arm = Get-Content (Join-Path $deploymentRoot 'infra/azure-deployment.json') -Raw | ConvertFrom-Json -Depth 100
+$embeddedManifest = $arm.variables.'$fxv#0' -replace "`r`n", "`n"
+$currentManifest = (Get-Content -LiteralPath $KubernetesTemplatePath -Raw) -replace "`r`n", "`n"
+Assert-True ($embeddedManifest -ceq $currentManifest) 'The ARM template embeds an outdated manifest. Run az bicep build.'
 Assert-True ($arm.parameters.kubernetesNamespace.defaultValue -eq 'adapter') 'The default infrastructure namespace changed.'
 Assert-True ($arm.outputs.kubernetesNamespace.value -eq "[parameters('kubernetesNamespace')]") 'Infrastructure must output the configured namespace.'
 $federations = @($arm.resources | Where-Object type -like '*/federatedIdentityCredentials')
