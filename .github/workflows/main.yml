@@ -2,8 +2,7 @@ name: Build and Test Solution
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
+  workflow_call: # image.yml runs these tests on every push to main before publishing
   pull_request:
     branches: [main]
 
@@ -13,7 +12,6 @@ jobs:
 
     permissions:
       contents: read
-      pull-requests: write
 
     steps:
     - name: Checkout source
@@ -22,7 +20,7 @@ jobs:
     - name: Setup .NET SDK
       uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
-        dotnet-version: '8.x'
+        global-json-file: global.json
 
     - name: Restore dependencies
       run: dotnet restore dotnet/Microsoft.McpGateway.sln
@@ -65,7 +63,7 @@ jobs:
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
     - name: Compile Bicep locally
-      run: az bicep build --file deployment/infra/azure-deployment.bicep
+      run: az bicep build --file deployment/infra/azure-deployment.bicep --stdout > /dev/null
 
     - name: Test deployment templates without Azure access
       shell: pwsh

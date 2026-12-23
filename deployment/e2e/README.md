@@ -2,7 +2,7 @@
 
 These tests exercise a running gateway, the Python examples, and registered HTTP tools. They cover modern discovery/direct calls, protocol errors, authorization, private catalogs, and incremental streaming with cancellation. For upgrade requirements and request examples, see [MCP 2026-07-28 migration](../../docs/mcp-2026-07-28.md).
 
-Run the commands below from the repository root. Prerequisites are .NET 8 SDK or later, Node 22.18 or later, PowerShell 7.4 or later for the examples, Docker Desktop with Kubernetes, and kubectl. Install portal dependencies with `npm --prefix portal ci`.
+Run the commands below from the repository root. Prerequisites are .NET 10 SDK, Node 22.18 or later, PowerShell 7.4 or later for the examples, Docker Desktop with Kubernetes, and kubectl. Install portal dependencies with `npm --prefix portal ci`.
 
 ## Offline Deployment Checks
 

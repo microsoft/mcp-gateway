@@ -289,7 +289,7 @@ Use separately hosted MCP tools with appropriate workload isolation for operatio
 The numbered steps below use the default `adapter` namespace. To test changes without replacing an existing deployment, follow [the isolated local E2E steps](deployment/e2e/README.md#local-e2e). `Kubernetes__Namespace` configures resource deployment and backend DNS; its default remains `adapter`.
 
 ### 1. Prepare Local Development Environment
-- [Install .NET 8 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)
+- [Install .NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
 - [Install Docker Desktop](https://docs.docker.com/desktop/)
 - [Install and turn on Kubernetes](https://docs.docker.com/desktop/features/kubernetes/#install-and-turn-on-kubernetes)
 

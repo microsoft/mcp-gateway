@@ -5,8 +5,18 @@ on:
   push:
     branches: [main]
 
+# One run per branch at a time, so an older commit cannot overwrite a newer `latest`.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
 jobs:
+  test:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/main.yml
+
   build-and-push-image:
+    needs: test
     runs-on: ubuntu-latest
 
     permissions:
@@ -29,12 +39,21 @@ jobs:
     - name: Setup .NET SDK
       uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
-        dotnet-version: '8.x'
+        global-json-file: global.json
 
     - name: Setup Node.js (for the management portal)
       uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: '20'
+
+    # The SDK reads ContainerImageTags from the environment as an MSBuild property.
+    - name: Select image tags
+      run: |
+        tags="sha-${GITHUB_SHA::12}"
+        if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
+          tags="$tags;latest"
+        fi
+        echo "ContainerImageTags=$tags" >> "$GITHUB_ENV"
 
     - name: Restore dependencies
       run: dotnet restore dotnet/Microsoft.McpGateway.sln --runtime linux-x64
